@@ -2,13 +2,14 @@ from dataclasses import dataclass
 from typing import cast, override
 
 import numpy as np
+from array_type import BoolArray, IndexArray
 from numpy.typing import NDArray
 from sklearn.model_selection import TimeSeriesSplit
 
 from ..data_split import DataSplit
 from ..label_free_splitter import LabelFreeSplitter
 from ..parameter_validator import ParameterValidator
-from ..types import BoolArray, GroupArray, IndexArray
+from ..types import GroupArray
 
 
 @dataclass(frozen=True, eq=False)

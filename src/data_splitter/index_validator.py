@@ -1,8 +1,7 @@
 from __future__ import annotations
 
 import numpy as np
-
-from .types import IndexArray
+from array_type import IndexArray
 
 
 class IndexValidator:

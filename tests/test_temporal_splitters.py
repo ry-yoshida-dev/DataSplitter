@@ -4,10 +4,11 @@ import unittest
 from typing import cast
 
 import numpy as np
+from array_type import IndexArray
 from numpy.typing import NDArray
 
 from data_splitter import DataSplit, GroupTimeSeriesSplitter, PurgedKFoldSplitter
-from tests.data import GroupArray, IndexArray
+from tests.data import GroupArray
 
 X: NDArray[np.float64] = np.zeros((20, 2))
 

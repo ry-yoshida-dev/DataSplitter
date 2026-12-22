@@ -3,10 +3,10 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 import numpy as np
+from array_type import IndexArray
 from numpy.typing import NDArray
 
 from .index_validator import IndexValidator
-from .types import IndexArray
 
 
 @dataclass(frozen=True, eq=False)

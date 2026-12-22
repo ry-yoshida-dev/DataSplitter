@@ -3,11 +3,10 @@
 from __future__ import annotations
 
 import numpy as np
+from array_type import NumericArray
 from numpy.typing import NDArray
 
 type GroupArray = NDArray[np.integer | np.str_]
-type IndexArray = NDArray[np.intp]
-type NumericArray = NDArray[np.integer | np.floating]
 type LabelArray = NDArray[np.integer | np.bool_ | np.str_]
 
 

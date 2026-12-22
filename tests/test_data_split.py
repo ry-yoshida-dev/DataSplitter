@@ -4,10 +4,10 @@ import unittest
 from typing import cast
 
 import numpy as np
+from array_type import IndexArray
 from numpy.typing import NDArray
 
 from data_splitter import DataSplit
-from tests.data import IndexArray
 
 
 class TestDataSplit(unittest.TestCase):

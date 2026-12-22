@@ -4,17 +4,13 @@ import unittest
 from typing import cast
 
 import numpy as np
+from array_type import IndexArray, NumericArray
 
 from data_splitter import (
     DataSplit,
     StratifiedKFoldSplitter,
 )
-from tests.data import (
-    IndexArray,
-    LabelArray,
-    NumericArray,
-    separable_blobs,
-)
+from tests.data import LabelArray, separable_blobs
 
 
 class TestStratifiedKFoldSplitter(unittest.TestCase):

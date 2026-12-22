@@ -3,6 +3,7 @@ from __future__ import annotations
 import unittest
 
 import numpy as np
+from array_type import IndexArray
 from numpy.typing import NDArray
 
 from data_splitter import (
@@ -14,7 +15,6 @@ from data_splitter import (
     ValidatedSplit,
     ValidationSplitter,
 )
-from tests.data import IndexArray
 
 X: NDArray[np.float64] = np.zeros((60, 2))
 Y: NDArray[np.int64] = np.repeat(np.array([0, 1, 2], dtype=np.int64), 20)

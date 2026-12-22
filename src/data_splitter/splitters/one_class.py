@@ -2,11 +2,11 @@ from dataclasses import dataclass
 from typing import cast, override
 
 import numpy as np
+from array_type import BoolArray, IndexArray
 from numpy.typing import NDArray
 
 from ..data_split import DataSplit
 from ..splitter import DatasetSplitter
-from ..types import BoolArray, IndexArray
 
 
 @dataclass(frozen=True)

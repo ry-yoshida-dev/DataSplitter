@@ -2,12 +2,12 @@ from dataclasses import dataclass
 from typing import override
 
 import numpy as np
+from array_type import IndexArray
 from numpy.typing import NDArray
 
 from ..data_split import DataSplit
 from ..label_free_splitter import LabelFreeSplitter
 from ..parameter_validator import ParameterValidator
-from ..types import IndexArray
 
 
 @dataclass(frozen=True)
