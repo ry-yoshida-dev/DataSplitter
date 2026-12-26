@@ -5,13 +5,13 @@ from typing import override
 
 import numpy as np
 from numpy.typing import NDArray
+from parameter_validator import ParameterValidator
 from sklearn.model_selection import StratifiedKFold
 
 from ....splits import DataSplit
 from ....types import GroupArray
 from ...label_validator import LabelValidator
 from ...method import SplitterMethod
-from ...parameter_validator import ParameterValidator
 from ...random_state import DEFAULT_RANDOM_STATE
 from ...splitter import DatasetSplitter
 

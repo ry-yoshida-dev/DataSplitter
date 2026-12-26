@@ -6,12 +6,12 @@ from typing import override
 import numpy as np
 from array_type import IndexArray
 from numpy.typing import NDArray
+from parameter_validator import ParameterValidator
 
 from ....splits import DataSplit
 from ....types import GroupArray
 from ...label_free_splitter import LabelFreeSplitter
 from ...method import SplitterMethod
-from ...parameter_validator import ParameterValidator
 
 
 @dataclass(frozen=True)

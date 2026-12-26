@@ -6,6 +6,7 @@ from typing import override
 
 import numpy as np
 from numpy.typing import NDArray
+from parameter_validator import ParameterValidator
 from sklearn.model_selection import LeavePGroupsOut
 
 from ....splits import DataSplit
@@ -13,7 +14,6 @@ from ....types import GroupArray
 from ...group_validator import GroupValidator
 from ...label_free_splitter import LabelFreeSplitter
 from ...method import SplitterMethod
-from ...parameter_validator import ParameterValidator
 
 
 @dataclass(frozen=True)
