@@ -38,14 +38,14 @@ UNLABELED_STRATEGIES: tuple[LabelFreeSplitter, ...] = (
     RepeatedHoldoutSplitter(n_repeats=2),
     LeaveOneOutSplitter(),
     LeavePOutSplitter(p=2),
-    GroupKFoldSplitter(groups=GROUPS, n_splits=2),
-    LeaveOneGroupOutSplitter(groups=GROUPS),
-    LeavePGroupsOutSplitter(groups=GROUPS, n_groups=2),
-    RepeatedGroupHoldoutSplitter(groups=GROUPS, n_repeats=2),
-    PredefinedSplitter(test_folds=np.array([0] * 6 + [-1] * 6)),
+    GroupKFoldSplitter(n_splits=2),
+    LeaveOneGroupOutSplitter(),
+    LeavePGroupsOutSplitter(n_groups=2),
+    RepeatedGroupHoldoutSplitter(n_repeats=2),
+    PredefinedSplitter(training_group=0),
     TimeSeriesSplitter(n_splits=3),
     PurgedKFoldSplitter(n_splits=3),
-    GroupTimeSeriesSplitter(groups=GROUPS, n_splits=2),
+    GroupTimeSeriesSplitter(n_splits=2),
 )
 
 
@@ -54,7 +54,7 @@ class TestOptionalLabels(unittest.TestCase):
         images: NDArray[np.uint8] = np.zeros((12, 4, 4, 3), dtype=np.uint8)
         for splitter in UNLABELED_STRATEGIES:
             with self.subTest(splitter=type(splitter).__name__):
-                splits: tuple[DataSplit, ...] = splitter.split(images)
+                splits: tuple[DataSplit, ...] = splitter.split(images, groups=GROUPS)
                 self.assertGreater(len(splits), 0)
                 for split in splits:
                     self.assertEqual(
@@ -66,8 +66,8 @@ class TestOptionalLabels(unittest.TestCase):
             StratifiedKFoldSplitter(),
             StratifiedHoldoutSplitter(),
             RepeatedStratifiedKFoldSplitter(),
-            StratifiedGroupKFoldSplitter(groups=GROUPS),
-            OneClassSplitter(base=KFoldSplitter()),
+            StratifiedGroupKFoldSplitter(),
+            OneClassSplitter(),
         ):
             with self.subTest(splitter=type(splitter).__name__):
                 self.assertIsInstance(splitter, DatasetSplitter)

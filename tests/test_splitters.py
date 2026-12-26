@@ -74,9 +74,9 @@ class TestGroupKFoldSplitter(unittest.TestCase):
     def test_groups_never_cross_partitions(self) -> None:
         X, y = linear_data()
         groups: NDArray[np.int64] = np.arange(y.size) % 12
-        splits: tuple[DataSplit, ...] = GroupKFoldSplitter(
-            groups=groups, n_splits=3
-        ).split(X, y)
+        splits: tuple[DataSplit, ...] = GroupKFoldSplitter(n_splits=3).split(
+            X, y, groups
+        )
         for split in splits:
             self.assertEqual(
                 np.intersect1d(
@@ -87,9 +87,13 @@ class TestGroupKFoldSplitter(unittest.TestCase):
 
     def test_group_length_mismatch_raises(self) -> None:
         X, y = linear_data()
-        splitter: GroupKFoldSplitter = GroupKFoldSplitter(groups=np.array([0, 1]))
         with self.assertRaises(ValueError):
-            _ = splitter.split(X, y)
+            _ = GroupKFoldSplitter().split(X, y, np.array([0, 1]))
+
+    def test_missing_groups_raise(self) -> None:
+        X, y = linear_data()
+        with self.assertRaisesRegex(ValueError, "groups is required"):
+            _ = GroupKFoldSplitter().split(X, y)
 
 
 class TestTimeSeriesSplitter(unittest.TestCase):
@@ -175,9 +179,7 @@ class TestLeaveOneGroupOutSplitter(unittest.TestCase):
     def test_tests_on_each_group_once(self) -> None:
         X, y = linear_data(num_samples=30)
         groups: NDArray[np.int64] = np.arange(30) % 5
-        splits: tuple[DataSplit, ...] = LeaveOneGroupOutSplitter(groups=groups).split(
-            X, y
-        )
+        splits: tuple[DataSplit, ...] = LeaveOneGroupOutSplitter().split(X, y, groups)
         self.assertEqual(len(splits), 5)
         for split in splits:
             self.assertEqual(np.unique(groups[split.test_indices]).size, 1)
@@ -195,20 +197,20 @@ class TestLeaveOneGroupOutSplitter(unittest.TestCase):
     def test_invalid_groups_raise(self) -> None:
         X, y = linear_data(num_samples=4)
         with self.assertRaises(TypeError):
-            _ = LeaveOneGroupOutSplitter(groups=np.array([0.5, 1.5]))
+            _ = LeaveOneGroupOutSplitter().split(X, y, np.array([0.5, 1.5, 0.5, 1.5]))
         with self.assertRaises(ValueError):
-            _ = LeaveOneGroupOutSplitter(groups=np.array([0, 1])).split(X, y)
+            _ = LeaveOneGroupOutSplitter().split(X, y, np.array([0, 1]))
         with self.assertRaises(ValueError):
-            _ = LeaveOneGroupOutSplitter(groups=np.zeros(4, dtype=np.int64)).split(X, y)
+            _ = LeaveOneGroupOutSplitter().split(X, y, np.zeros(4, dtype=np.int64))
 
 
 class TestLeavePGroupsOutSplitter(unittest.TestCase):
     def test_tests_on_every_combination(self) -> None:
         X, y = linear_data(num_samples=30)
         groups: NDArray[np.int64] = np.arange(30) % 5
-        splits: tuple[DataSplit, ...] = LeavePGroupsOutSplitter(
-            groups=groups, n_groups=2
-        ).split(X, y)
+        splits: tuple[DataSplit, ...] = LeavePGroupsOutSplitter(n_groups=2).split(
+            X, y, groups
+        )
         self.assertEqual(len(splits), math.comb(5, 2))
         for split in splits:
             self.assertEqual(np.unique(groups[split.test_indices]).size, 2)
@@ -222,23 +224,21 @@ class TestLeavePGroupsOutSplitter(unittest.TestCase):
     def test_too_many_folds_raise_before_any_fold_is_built(self) -> None:
         X: NDArray[np.float64] = np.zeros((20000, 1))
         y: NDArray[np.float64] = np.zeros(20000)
-        splitter: LeavePGroupsOutSplitter = LeavePGroupsOutSplitter(
-            groups=np.arange(20000), n_groups=10000
-        )
+        splitter: LeavePGroupsOutSplitter = LeavePGroupsOutSplitter(n_groups=10000)
         with self.assertRaisesRegex(ValueError, "max_splits"):
-            _ = splitter.split(X, y)
+            _ = splitter.split(X, y, np.arange(20000))
 
     def test_invalid_arguments_raise(self) -> None:
         X, y = linear_data(num_samples=4)
         groups: NDArray[np.int64] = np.array([0, 0, 1, 1])
         with self.assertRaises(ValueError):
-            _ = LeavePGroupsOutSplitter(groups=groups, n_groups=0)
+            _ = LeavePGroupsOutSplitter(n_groups=0)
         with self.assertRaises(ValueError):
-            _ = LeavePGroupsOutSplitter(groups=groups, max_splits=0)
+            _ = LeavePGroupsOutSplitter(max_splits=0)
         with self.assertRaises(TypeError):
-            _ = LeavePGroupsOutSplitter(groups=groups, n_groups=True)
+            _ = LeavePGroupsOutSplitter(n_groups=True)
         with self.assertRaises(ValueError):
-            _ = LeavePGroupsOutSplitter(groups=groups, n_groups=2).split(X, y)
+            _ = LeavePGroupsOutSplitter(n_groups=2).split(X, y, groups)
 
 
 class TestLeavePOutSplitter(unittest.TestCase):
@@ -277,9 +277,9 @@ class TestLeavePOutSplitter(unittest.TestCase):
 class TestPredefinedSplitter(unittest.TestCase):
     def test_uses_the_given_folds(self) -> None:
         X, y = linear_data(num_samples=6)
-        splits: tuple[DataSplit, ...] = PredefinedSplitter(
-            test_folds=np.array([-1, -1, 0, 0, 1, 1])
-        ).split(X, y)
+        splits: tuple[DataSplit, ...] = PredefinedSplitter(training_group=-1).split(
+            X, y, np.array([-1, -1, 0, 0, 1, 1])
+        )
         self.assertEqual(
             [split.test_indices.tolist() for split in splits], [[2, 3], [4, 5]]
         )
@@ -287,23 +287,43 @@ class TestPredefinedSplitter(unittest.TestCase):
 
     def test_single_validation_set(self) -> None:
         X, y = linear_data(num_samples=4)
+        folds: NDArray[np.str_] = np.array(["train", "train", "train", "validation"])
         splits: tuple[DataSplit, ...] = PredefinedSplitter(
-            test_folds=np.array([-1, -1, -1, 0])
-        ).split(X, y)
+            training_group="train"
+        ).split(X, y, folds)
         self.assertEqual(len(splits), 1)
         self.assertEqual(splits[0].test_indices.tolist(), [3])
+        self.assertEqual(splits[0].train_indices.tolist(), [0, 1, 2])
+
+    def test_every_group_is_tested_without_a_training_group(self) -> None:
+        X, y = linear_data(num_samples=4)
+        splits: tuple[DataSplit, ...] = PredefinedSplitter().split(
+            X, y, np.array([1, 0, 1, 0])
+        )
+        self.assertEqual(
+            [split.test_indices.tolist() for split in splits], [[1, 3], [0, 2]]
+        )
 
     def test_invalid_folds_raise(self) -> None:
-        X, y = linear_data(num_samples=3)
+        X, y = linear_data(num_samples=2)
         with self.assertRaises(TypeError):
-            _ = PredefinedSplitter(test_folds=np.array([0.5, -1.0]))
-        invalid: tuple[list[int], ...] = ([-2, 0], [-1, -1], [0, 0])
-        for folds in invalid:
+            _ = PredefinedSplitter().split(X, y, np.array([0.5, -1.0]))
+        with self.assertRaises(TypeError):
+            _ = PredefinedSplitter(training_group="train").split(X, y, np.array([0, 1]))
+        with self.assertRaises(TypeError):
+            _ = PredefinedSplitter(training_group=True)
+        invalid: tuple[tuple[int | None, list[int]], ...] = (
+            (-1, [-1, -1]),
+            (None, [0, 0]),
+        )
+        for training_group, folds in invalid:
             with self.subTest(folds=folds):
                 with self.assertRaises(ValueError):
-                    _ = PredefinedSplitter(test_folds=np.array(folds))
+                    _ = PredefinedSplitter(training_group=training_group).split(
+                        X, y, np.array(folds)
+                    )
         with self.assertRaises(ValueError):
-            _ = PredefinedSplitter(test_folds=np.array([-1, 0])).split(X, y)
+            _ = PredefinedSplitter().split(X, y, np.array([-1, 0, 1]))
 
 
 class TestRepeatedGroupHoldoutSplitter(unittest.TestCase):
@@ -311,8 +331,8 @@ class TestRepeatedGroupHoldoutSplitter(unittest.TestCase):
         X, y = linear_data(num_samples=40)
         groups: NDArray[np.int64] = np.arange(40) % 10
         splits: tuple[DataSplit, ...] = RepeatedGroupHoldoutSplitter(
-            groups=groups, n_repeats=4, test_fraction=0.2
-        ).split(X, y)
+            n_repeats=4, test_fraction=0.2
+        ).split(X, y, groups)
         self.assertEqual(len(splits), 4)
         for split in splits:
             self.assertEqual(np.unique(groups[split.test_indices]).size, 2)
@@ -326,13 +346,12 @@ class TestRepeatedGroupHoldoutSplitter(unittest.TestCase):
 
     def test_is_reproducible(self) -> None:
         X, y = linear_data(num_samples=40)
-        splitter: RepeatedGroupHoldoutSplitter = RepeatedGroupHoldoutSplitter(
-            groups=np.arange(40) % 10
-        )
+        groups: NDArray[np.int64] = np.arange(40) % 10
+        splitter: RepeatedGroupHoldoutSplitter = RepeatedGroupHoldoutSplitter()
         self.assertTrue(
             np.array_equal(
-                splitter.split(X, y)[0].test_indices,
-                splitter.split(X, y)[0].test_indices,
+                splitter.split(X, y, groups)[0].test_indices,
+                splitter.split(X, y, groups)[0].test_indices,
             )
         )
 
@@ -342,19 +361,18 @@ class TestRepeatedGroupHoldoutSplitter(unittest.TestCase):
         for test_fraction in (0.0, 1.0, math.nan):
             with self.subTest(test_fraction=test_fraction):
                 with self.assertRaises(ValueError):
-                    _ = RepeatedGroupHoldoutSplitter(
-                        groups=groups, test_fraction=test_fraction
-                    )
+                    _ = RepeatedGroupHoldoutSplitter(test_fraction=test_fraction)
         with self.assertRaises(ValueError):
-            _ = RepeatedGroupHoldoutSplitter(groups=groups, n_repeats=0)
+            _ = RepeatedGroupHoldoutSplitter(n_repeats=0)
         with self.assertRaises(TypeError):
-            _ = RepeatedGroupHoldoutSplitter(groups=np.array([0.5, 1.5]))
-        with self.assertRaises(ValueError):
-            _ = RepeatedGroupHoldoutSplitter(groups=np.array([0, 1])).split(X, y)
-        with self.assertRaises(ValueError):
-            _ = RepeatedGroupHoldoutSplitter(groups=np.zeros(4, dtype=np.int64)).split(
-                X, y
+            _ = RepeatedGroupHoldoutSplitter().split(
+                X, y, np.array([0.5, 1.5, 0.5, 1.5])
             )
+        with self.assertRaises(ValueError):
+            _ = RepeatedGroupHoldoutSplitter().split(X, y, np.array([0, 1]))
+        with self.assertRaises(ValueError):
+            _ = RepeatedGroupHoldoutSplitter().split(X, y, np.zeros(4, dtype=np.int64))
+        self.assertEqual(len(RepeatedGroupHoldoutSplitter().split(X, y, groups)), 10)
 
 
 class TestLeaveOneOutSplitter(unittest.TestCase):

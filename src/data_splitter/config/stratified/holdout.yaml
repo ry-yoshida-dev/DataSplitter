@@ -1,0 +1,4 @@
+method: StratifiedHoldout
+parameters:
+  test_fraction: 0.2
+  random_state: 114514

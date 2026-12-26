@@ -1,0 +1,4 @@
+method: PurgedKFold
+parameters:
+  n_splits: 5
+  gap: 0

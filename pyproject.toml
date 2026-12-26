@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "data-splitter"
-version = "0.0.1"
+version = "0.1.0"
 authors = [
   { name = "Ryuto Yoshida" },
 ]
@@ -19,7 +19,9 @@ classifiers = [
 ]
 dependencies = [
     "array-type @ git+https://github.com/ry-yoshida-dev/ArrayType.git@main",
+    "dataclass-initializer @ git+https://github.com/ry-yoshida-dev/DataclassInitializer.git@v0.2.0",
     "numpy>=2.2",
+    "parameter-validator @ git+https://github.com/ry-yoshida-dev/ParameterValidator.git@main",
     "scikit-learn>=1.8",
 ]
 
@@ -29,6 +31,9 @@ Homepage = "https://github.com/ry-yoshida-dev/DataSplitter"
 
 [tool.setuptools.packages.find]
 where = ["src"]
+
+[tool.setuptools.package-data]
+data_splitter = ["py.typed", "config/*/*.yaml"]
 
 [tool.pyright]
 stubPath = "stubs"
@@ -48,6 +53,7 @@ filterwarnings = ["error"]
 [dependency-groups]
 dev = [
     "basedpyright",
+    "dictconfig-handler @ git+https://github.com/ry-yoshida-dev/DictConfigHandler.git@auto-refactoring",
     "mypy",
     "pytest",
     "ruff",
@@ -58,8 +64,14 @@ target-version = "py312"
 extend-exclude = ["stubs"]
 
 [tool.ruff.lint]
-select = ["E", "F", "W", "I", "UP", "B"]
+select = ["E", "F", "W", "I", "UP", "B", "D", "ANN", "ISC001", "ISC002", "PGH003"]
 ignore = ["E501"]
+
+[tool.ruff.lint.pydocstyle]
+convention = "numpy"
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["D100", "D101", "D102", "D103", "D104"]
 
 [tool.uv]
 exclude-newer = "7 days"

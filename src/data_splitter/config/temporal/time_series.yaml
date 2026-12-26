@@ -1,0 +1,6 @@
+method: TimeSeries
+parameters:
+  n_splits: 5
+  max_train_size: null
+  test_size: null
+  gap: 0
