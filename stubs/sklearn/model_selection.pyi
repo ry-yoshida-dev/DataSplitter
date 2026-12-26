@@ -135,10 +135,6 @@ class LeavePOut:
         self, X: ArrayLike
     ) -> Iterator[tuple[NDArray[np.intp], NDArray[np.intp]]]: ...
 
-class PredefinedSplit:
-    def __init__(self, test_fold: ArrayLike) -> None: ...
-    def split(self) -> Iterator[tuple[NDArray[np.intp], NDArray[np.intp]]]: ...
-
 class GroupShuffleSplit:
     def __init__(
         self,
