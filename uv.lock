@@ -7,7 +7,7 @@ resolution-markers = [
 ]
 
 [options]
-exclude-newer = "2026-12-19T12:11:10.059482Z"
+exclude-newer = "2026-12-19T12:11:10.324723Z"
 exclude-newer-span = "P7D"
 
 [options.exclude-newer-package]
@@ -124,7 +124,7 @@ wheels = [
 
 [[package]]
 name = "data-splitter"
-version = "0.1.0"
+version = "0.1.1"
 source = { editable = "." }
 dependencies = [
     { name = "array-type" },
