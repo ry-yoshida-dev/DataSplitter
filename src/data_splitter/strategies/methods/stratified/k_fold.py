@@ -8,7 +8,8 @@ from numpy.typing import NDArray
 from sklearn.model_selection import StratifiedKFold
 
 from ....splits import DataSplit
-from ....types import CountArray, GroupArray
+from ....types import GroupArray
+from ...label_validator import LabelValidator
 from ...method import SplitterMethod
 from ...parameter_validator import ParameterValidator
 from ...random_state import DEFAULT_RANDOM_STATE
@@ -73,14 +74,7 @@ class StratifiedKFoldSplitter(DatasetSplitter, method=SplitterMethod.STRATIFIED_
             If a class has fewer samples than folds, so that it could not occur
             in every test fold.
         """
-        labels: NDArray[np.generic]
-        counts: CountArray
-        labels, counts = np.unique(y, return_counts=True)
-        rare_labels: NDArray[np.generic] = labels[counts < self.n_splits]
-        if rare_labels.size > 0:
-            raise ValueError(
-                f"each class needs at least {self.n_splits} samples, but these have fewer: {rare_labels.tolist()}"
-            )
+        LabelValidator.require_samples_per_class(y, self.n_splits)
         splitter: StratifiedKFold = StratifiedKFold(
             n_splits=self.n_splits,
             shuffle=self.is_shuffled,
