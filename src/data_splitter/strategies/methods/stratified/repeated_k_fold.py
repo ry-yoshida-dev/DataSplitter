@@ -6,7 +6,7 @@ from numpy.typing import NDArray
 from sklearn.model_selection import RepeatedStratifiedKFold
 
 from ....splits import DataSplit
-from ....types import CountArray
+from ....types import CountArray, GroupArray
 from ...parameter_validator import ParameterValidator
 from ...random_state import DEFAULT_RANDOM_STATE
 from ...splitter import DatasetSplitter
@@ -47,7 +47,10 @@ class RepeatedStratifiedKFoldSplitter(DatasetSplitter):
 
     @override
     def split(
-        self, X: NDArray[np.generic], y: NDArray[np.generic]
+        self,
+        X: NDArray[np.generic],
+        y: NDArray[np.generic],
+        groups: GroupArray | None = None,
     ) -> tuple[DataSplit, ...]:
         """
         Partition a dataset into repeated stratified folds.
@@ -58,6 +61,8 @@ class RepeatedStratifiedKFoldSplitter(DatasetSplitter):
             The samples; only their number is used.
         y : NDArray[np.generic]
             The class labels.
+        groups : GroupArray | None
+            The group identifiers, which are ignored.
 
         Returns
         -------

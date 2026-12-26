@@ -6,6 +6,7 @@ from array_type import IndexArray
 from numpy.typing import NDArray
 
 from ....splits import DataSplit
+from ....types import GroupArray
 from ...label_free_splitter import LabelFreeSplitter
 from ...parameter_validator import ParameterValidator
 
@@ -41,7 +42,10 @@ class PurgedKFoldSplitter(LabelFreeSplitter):
 
     @override
     def split(
-        self, X: NDArray[np.generic], y: NDArray[np.generic] | None = None
+        self,
+        X: NDArray[np.generic],
+        y: NDArray[np.generic] | None = None,
+        groups: GroupArray | None = None,
     ) -> tuple[DataSplit, ...]:
         """
         Partition ordered samples into contiguous folds.
@@ -52,6 +56,8 @@ class PurgedKFoldSplitter(LabelFreeSplitter):
             The samples in order; only their number is used.
         y : NDArray[np.generic] | None
             The targets, which are ignored.
+        groups : GroupArray | None
+            The group identifiers, which are ignored.
 
         Returns
         -------

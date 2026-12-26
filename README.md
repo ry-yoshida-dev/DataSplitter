@@ -2,7 +2,7 @@
 
 ## Overview
 
-DataSplitter (`data_splitter`) partitions samples into train and test indices. Every strategy is a validated, frozen dataclass whose `split` returns one read-only `DataSplit` per partition. Only indices are returned, so samples can be anything indexable by them.
+DataSplitter (`data_splitter`) partitions samples into train and test indices. Every strategy is a validated, frozen dataclass of its settings whose `split(X, y, groups)` returns one read-only `DataSplit` per partition. Only indices are returned, so samples can be anything indexable by them.
 
 | How samples relate | Strategies |
 | --- | --- |
@@ -10,7 +10,7 @@ DataSplitter (`data_splitter`) partitions samples into train and test indices. E
 | Very few | `LeaveOneOutSplitter`, `LeavePOutSplitter` |
 | Correlated within groups | `GroupKFoldSplitter`, `LeaveOneGroupOutSplitter`, `LeavePGroupsOutSplitter`, `RepeatedGroupHoldoutSplitter` |
 | Imbalanced classes | `StratifiedKFoldSplitter`, `StratifiedHoldoutSplitter`, `RepeatedStratifiedKFoldSplitter`, `StratifiedGroupKFoldSplitter` |
-| Fixed in advance | `PredefinedSplitter` |
+| Fixed in advance | `PredefinedSplitter`, with each sample's group naming its test fold |
 | Temporal | `TimeSeriesSplitter`, `PurgedKFoldSplitter`, `GroupTimeSeriesSplitter` |
 | One class in training | `OneClassSplitter` around any strategy |
 
@@ -53,6 +53,6 @@ Keep correlated samples together, or respect temporal order:
 ```python
 from data_splitter import GroupKFoldSplitter, TimeSeriesSplitter
 
-by_subject = GroupKFoldSplitter(groups=subject_ids).split(X)
+by_subject = GroupKFoldSplitter().split(X, groups=subject_ids)
 forward = TimeSeriesSplitter(n_splits=5, gap=1).split(X)
 ```

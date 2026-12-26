@@ -6,6 +6,7 @@ from array_type import BoolArray, IndexArray
 from numpy.typing import NDArray
 
 from ....splits import DataSplit
+from ....types import GroupArray
 from ...splitter import DatasetSplitter
 
 
@@ -30,7 +31,10 @@ class OneClassSplitter(DatasetSplitter):
 
     @override
     def split(
-        self, X: NDArray[np.generic], y: NDArray[np.generic]
+        self,
+        X: NDArray[np.generic],
+        y: NDArray[np.generic],
+        groups: GroupArray | None = None,
     ) -> tuple[DataSplit, ...]:
         """
         Partition samples, then remove other classes from training.
@@ -41,6 +45,8 @@ class OneClassSplitter(DatasetSplitter):
             The samples; only their number is used.
         y : NDArray[np.generic]
             The class labels.
+        groups : GroupArray | None
+            The group identifier of each sample, passed on to the base strategy.
 
         Returns
         -------
@@ -55,7 +61,7 @@ class OneClassSplitter(DatasetSplitter):
         """
         is_kept: BoolArray = cast(BoolArray, y == self.training_label)
         splits: list[DataSplit] = []
-        for split in self.base.split(X, y):
+        for split in self.base.split(X, y, groups):
             train_indices: IndexArray = split.train_indices[
                 is_kept[split.train_indices]
             ]

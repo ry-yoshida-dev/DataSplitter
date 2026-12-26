@@ -46,7 +46,7 @@ class TestPurgedKFoldSplitter(unittest.TestCase):
 class TestGroupTimeSeriesSplitter(unittest.TestCase):
     def test_groups_stay_whole_and_training_precedes_testing(self) -> None:
         groups: NDArray[np.int64] = np.repeat(np.arange(5, dtype=np.int64), 4)
-        for split in GroupTimeSeriesSplitter(groups=groups, n_splits=3).split(X):
+        for split in GroupTimeSeriesSplitter(n_splits=3).split(X, groups=groups):
             self.assertEqual(
                 np.intersect1d(
                     groups[split.train_indices], groups[split.test_indices]
@@ -61,18 +61,18 @@ class TestGroupTimeSeriesSplitter(unittest.TestCase):
 
     def test_handles_groups_of_different_sizes_and_string_identifiers(self) -> None:
         groups: GroupArray = np.array(["b"] * 3 + ["a"] * 2 + ["d"] * 1 + ["c"] * 4)
-        splits: tuple[DataSplit, ...] = GroupTimeSeriesSplitter(
-            groups=groups, n_splits=3
-        ).split(np.zeros((10, 1)))
+        splits: tuple[DataSplit, ...] = GroupTimeSeriesSplitter(n_splits=3).split(
+            np.zeros((10, 1)), groups=groups
+        )
         self.assertEqual(splits[0].train_indices.tolist(), [0, 1, 2])
         self.assertEqual(splits[0].test_indices.tolist(), [3, 4])
         self.assertEqual(splits[2].test_indices.tolist(), [6, 7, 8, 9])
 
     def test_gap_excludes_whole_groups(self) -> None:
         groups: NDArray[np.int64] = np.repeat(np.arange(5, dtype=np.int64), 4)
-        split: DataSplit = GroupTimeSeriesSplitter(
-            groups=groups, n_splits=2, gap=1
-        ).split(X)[-1]
+        split: DataSplit = GroupTimeSeriesSplitter(n_splits=2, gap=1).split(
+            X, groups=groups
+        )[-1]
         self.assertEqual(np.unique(groups[split.test_indices]).tolist(), [4])
         self.assertEqual(int(groups[split.train_indices].max()), 2)
 
@@ -81,20 +81,26 @@ class TestGroupTimeSeriesSplitter(unittest.TestCase):
             [0, 0, 1, 1, 0, 2, 2, 3, 3, 4], dtype=np.int64
         )
         with self.assertRaisesRegex(ValueError, "consecutive run"):
-            _ = GroupTimeSeriesSplitter(groups=groups, n_splits=2).split(
-                np.zeros((10, 1))
+            _ = GroupTimeSeriesSplitter(n_splits=2).split(
+                np.zeros((10, 1)), groups=groups
             )
 
     def test_rejects_mismatched_and_invalid_groups(self) -> None:
         with self.assertRaises(ValueError):
-            _ = GroupTimeSeriesSplitter(groups=np.arange(5)).split(X)
+            _ = GroupTimeSeriesSplitter().split(X, groups=np.arange(5))
         with self.assertRaises(ValueError):
-            _ = GroupTimeSeriesSplitter(groups=np.zeros((0,), dtype=np.int64))
+            _ = GroupTimeSeriesSplitter().split(
+                np.zeros((0, 1)), groups=np.zeros((0,), dtype=np.int64)
+            )
+        with self.assertRaises(ValueError):
+            _ = GroupTimeSeriesSplitter().split(X)
         with self.assertRaises(TypeError):
-            _ = GroupTimeSeriesSplitter(groups=cast(GroupArray, np.zeros(5)))
+            _ = GroupTimeSeriesSplitter().split(
+                X, groups=cast(GroupArray, np.zeros(len(X)))
+            )
 
     def test_rejects_too_few_groups(self) -> None:
         with self.assertRaises(ValueError):
-            _ = GroupTimeSeriesSplitter(
-                groups=np.repeat(np.arange(2), 10), n_splits=5
-            ).split(X)
+            _ = GroupTimeSeriesSplitter(n_splits=5).split(
+                X, groups=np.repeat(np.arange(2), 10)
+            )

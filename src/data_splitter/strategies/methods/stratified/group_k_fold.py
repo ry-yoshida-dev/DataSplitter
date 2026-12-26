@@ -7,12 +7,13 @@ from sklearn.model_selection import StratifiedGroupKFold
 
 from ....splits import DataSplit
 from ....types import GroupArray
+from ...group_validator import GroupValidator
 from ...parameter_validator import ParameterValidator
 from ...random_state import DEFAULT_RANDOM_STATE
 from ...splitter import DatasetSplitter
 
 
-@dataclass(frozen=True, eq=False)
+@dataclass(frozen=True)
 class StratifiedGroupKFoldSplitter(DatasetSplitter):
     """
     K-fold cross-validation that never splits a group across train and test.
@@ -22,29 +23,19 @@ class StratifiedGroupKFoldSplitter(DatasetSplitter):
 
     Attributes
     ----------
-    groups : GroupArray
-        Group identifier of each sample, with shape (n_samples,).
     n_splits : int
         Number of folds.
     is_shuffled : bool
         Whether groups are shuffled before folding.
     random_state : int | None
         Seed for the shuffle; ignored when is_shuffled is False.
-
-    Raises
-    ------
-    TypeError
-        If groups does not contain integer or string identifiers.
     """
 
-    groups: GroupArray
     n_splits: int = 5
     is_shuffled: bool = True
     random_state: int | None = DEFAULT_RANDOM_STATE
 
     def __post_init__(self) -> None:
-        object.__setattr__(self, "groups", np.asarray(self.groups))
-        ParameterValidator.require_group_identifiers(self.groups)
         ParameterValidator.require_integers(
             n_splits=self.n_splits,
             random_state=self.random_state,
@@ -54,7 +45,10 @@ class StratifiedGroupKFoldSplitter(DatasetSplitter):
 
     @override
     def split(
-        self, X: NDArray[np.generic], y: NDArray[np.generic]
+        self,
+        X: NDArray[np.generic],
+        y: NDArray[np.generic],
+        groups: GroupArray | None = None,
     ) -> tuple[DataSplit, ...]:
         """
         Partition a dataset into group-preserving folds.
@@ -65,6 +59,8 @@ class StratifiedGroupKFoldSplitter(DatasetSplitter):
             The samples; only their number is used.
         y : NDArray[np.generic]
             The class labels.
+        groups : GroupArray
+            The group identifier of each sample, with shape (n_samples,).
 
         Returns
         -------
@@ -74,12 +70,13 @@ class StratifiedGroupKFoldSplitter(DatasetSplitter):
         Raises
         ------
         ValueError
-            If groups does not have one entry per sample.
+            If groups is missing or does not have one entry per sample.
+        TypeError
+            If groups does not contain integer or string identifiers.
         """
-        if self.groups.shape != (len(X),):
-            raise ValueError(
-                f"groups must have shape ({len(X)},), got {self.groups.shape}"
-            )
+        group_identifiers: GroupArray = GroupValidator.require(
+            groups, len(X), type(self).__name__
+        )
         splitter: StratifiedGroupKFold = StratifiedGroupKFold(
             n_splits=self.n_splits,
             shuffle=self.is_shuffled,
@@ -87,5 +84,5 @@ class StratifiedGroupKFoldSplitter(DatasetSplitter):
         )
         return tuple(
             DataSplit(train_indices=train, test_indices=test)
-            for train, test in splitter.split(X, y, self.groups)
+            for train, test in splitter.split(X, y, group_identifiers)
         )

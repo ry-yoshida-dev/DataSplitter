@@ -8,11 +8,12 @@ from sklearn.model_selection import LeavePGroupsOut
 
 from ....splits import DataSplit
 from ....types import GroupArray
+from ...group_validator import GroupValidator
 from ...label_free_splitter import LabelFreeSplitter
 from ...parameter_validator import ParameterValidator
 
 
-@dataclass(frozen=True, eq=False)
+@dataclass(frozen=True)
 class LeavePGroupsOutSplitter(LabelFreeSplitter):
     """
     Cross-validation that tests on every combination of a number of groups.
@@ -23,21 +24,16 @@ class LeavePGroupsOutSplitter(LabelFreeSplitter):
 
     Attributes
     ----------
-    groups : GroupArray
-        Group identifier of each sample, with shape (n_samples,).
     n_groups : int
         Number of groups in each test partition.
     max_splits : int
         Largest number of folds allowed.
     """
 
-    groups: GroupArray
     n_groups: int = 2
     max_splits: int = 10000
 
     def __post_init__(self) -> None:
-        object.__setattr__(self, "groups", np.asarray(self.groups))
-        ParameterValidator.require_group_identifiers(self.groups)
         ParameterValidator.require_integers(
             n_groups=self.n_groups,
             max_splits=self.max_splits,
@@ -49,7 +45,10 @@ class LeavePGroupsOutSplitter(LabelFreeSplitter):
 
     @override
     def split(
-        self, X: NDArray[np.generic], y: NDArray[np.generic] | None = None
+        self,
+        X: NDArray[np.generic],
+        y: NDArray[np.generic] | None = None,
+        groups: GroupArray | None = None,
     ) -> tuple[DataSplit, ...]:
         """
         Partition a dataset into one fold per combination of groups.
@@ -60,6 +59,8 @@ class LeavePGroupsOutSplitter(LabelFreeSplitter):
             The samples; only their number is used.
         y : NDArray[np.generic] | None
             The targets, which are ignored.
+        groups : GroupArray
+            The group identifier of each sample, with shape (n_samples,).
 
         Returns
         -------
@@ -69,14 +70,16 @@ class LeavePGroupsOutSplitter(LabelFreeSplitter):
         Raises
         ------
         ValueError
-            If groups does not have one entry per sample, if there are not more
-            groups than n_groups, or if the folds would exceed max_splits.
+            If groups is missing or does not have one entry per sample, if there
+            are not more groups than n_groups, or if the folds would exceed
+            max_splits.
+        TypeError
+            If groups does not contain integer or string identifiers.
         """
-        if self.groups.shape != (len(X),):
-            raise ValueError(
-                f"groups must have shape ({len(X)},), got {self.groups.shape}"
-            )
-        num_unique_groups: int = np.unique(self.groups).size
+        group_identifiers: GroupArray = GroupValidator.require(
+            groups, len(X), type(self).__name__
+        )
+        num_unique_groups: int = np.unique(group_identifiers).size
         num_splits: int = math.comb(num_unique_groups, self.n_groups)
         if num_splits > self.max_splits:
             # The count itself can exceed Python's integer-to-string digit limit.
@@ -86,5 +89,5 @@ class LeavePGroupsOutSplitter(LabelFreeSplitter):
         splitter: LeavePGroupsOut = LeavePGroupsOut(n_groups=self.n_groups)
         return tuple(
             DataSplit(train_indices=train, test_indices=test)
-            for train, test in splitter.split(X, y, self.groups)
+            for train, test in splitter.split(X, y, group_identifiers)
         )

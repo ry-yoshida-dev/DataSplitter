@@ -6,6 +6,7 @@ from numpy.typing import NDArray
 from sklearn.model_selection import LeaveOneOut
 
 from ....splits import DataSplit
+from ....types import GroupArray
 from ...label_free_splitter import LabelFreeSplitter
 
 
@@ -20,7 +21,10 @@ class LeaveOneOutSplitter(LabelFreeSplitter):
 
     @override
     def split(
-        self, X: NDArray[np.generic], y: NDArray[np.generic] | None = None
+        self,
+        X: NDArray[np.generic],
+        y: NDArray[np.generic] | None = None,
+        groups: GroupArray | None = None,
     ) -> tuple[DataSplit, ...]:
         """
         Partition a dataset into one fold per sample.
@@ -31,6 +35,8 @@ class LeaveOneOutSplitter(LabelFreeSplitter):
             The samples; only their number is used.
         y : NDArray[np.generic] | None
             The targets, which are ignored.
+        groups : GroupArray | None
+            The group identifiers, which are ignored.
 
         Returns
         -------

@@ -8,11 +8,12 @@ from sklearn.model_selection import TimeSeriesSplit
 
 from ....splits import DataSplit
 from ....types import GroupArray
+from ...group_validator import GroupValidator
 from ...label_free_splitter import LabelFreeSplitter
 from ...parameter_validator import ParameterValidator
 
 
-@dataclass(frozen=True, eq=False)
+@dataclass(frozen=True)
 class GroupTimeSeriesSplitter(LabelFreeSplitter):
     """
     Forward-chaining folds over consecutive groups, such as the frames of video clips.
@@ -23,26 +24,17 @@ class GroupTimeSeriesSplitter(LabelFreeSplitter):
 
     Attributes
     ----------
-    groups : GroupArray
-        Group identifier of each sample, with shape (n_samples,).
     n_splits : int
         Number of folds.
     gap : int
         Number of groups excluded between training and test.
     """
 
-    groups: GroupArray
     n_splits: int = 5
     gap: int = 0
 
     def __post_init__(self) -> None:
-        object.__setattr__(self, "groups", np.asarray(self.groups))
-        ParameterValidator.require_group_identifiers(self.groups)
         ParameterValidator.require_integers(n_splits=self.n_splits, gap=self.gap)
-        if self.groups.ndim != 1 or self.groups.size == 0:
-            raise ValueError(
-                f"groups must be non-empty and 1-D, got shape {self.groups.shape}"
-            )
         if self.n_splits < 2:
             raise ValueError("n_splits must be at least 2")
         if self.gap < 0:
@@ -50,7 +42,10 @@ class GroupTimeSeriesSplitter(LabelFreeSplitter):
 
     @override
     def split(
-        self, X: NDArray[np.generic], y: NDArray[np.generic] | None = None
+        self,
+        X: NDArray[np.generic],
+        y: NDArray[np.generic] | None = None,
+        groups: GroupArray | None = None,
     ) -> tuple[DataSplit, ...]:
         """
         Partition samples into forward-chaining folds of whole groups.
@@ -61,6 +56,8 @@ class GroupTimeSeriesSplitter(LabelFreeSplitter):
             The samples in temporal order; only their number is used.
         y : NDArray[np.generic] | None
             The targets, which are ignored.
+        groups : GroupArray
+            The group identifier of each sample, with shape (n_samples,).
 
         Returns
         -------
@@ -70,19 +67,25 @@ class GroupTimeSeriesSplitter(LabelFreeSplitter):
         Raises
         ------
         ValueError
-            If groups does not have one entry per sample, a group is not one
-            consecutive run, or there are too few groups for the folds.
+            If groups is missing or does not have one entry per sample, X is
+            empty, a group is not one consecutive run, or there are too few groups
+            for the folds.
+        TypeError
+            If groups does not contain integer or string identifiers.
         """
-        if self.groups.shape != (len(X),):
-            raise ValueError(
-                f"groups must have shape ({len(X)},), got {self.groups.shape}"
-            )
-        is_new_run: BoolArray = cast(BoolArray, self.groups[1:] != self.groups[:-1])
+        group_identifiers: GroupArray = GroupValidator.require(
+            groups, len(X), type(self).__name__
+        )
+        if group_identifiers.size == 0:
+            raise ValueError("X must not be empty")
+        is_new_run: BoolArray = cast(
+            BoolArray, group_identifiers[1:] != group_identifiers[:-1]
+        )
         run_of_sample: IndexArray = np.concatenate(
             ([0], np.cumsum(is_new_run, dtype=np.intp))
         )
         num_runs: int = run_of_sample.item(-1) + 1
-        if num_runs != np.unique(self.groups).size:
+        if num_runs != np.unique(group_identifiers).size:
             raise ValueError("each group must be one consecutive run of samples")
         splitter: TimeSeriesSplit = TimeSeriesSplit(
             n_splits=self.n_splits, gap=self.gap

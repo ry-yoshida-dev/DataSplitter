@@ -7,12 +7,13 @@ from sklearn.model_selection import GroupShuffleSplit
 
 from ....splits import DataSplit
 from ....types import GroupArray
+from ...group_validator import GroupValidator
 from ...label_free_splitter import LabelFreeSplitter
 from ...parameter_validator import ParameterValidator
 from ...random_state import DEFAULT_RANDOM_STATE
 
 
-@dataclass(frozen=True, eq=False)
+@dataclass(frozen=True)
 class RepeatedGroupHoldoutSplitter(LabelFreeSplitter):
     """
     Independently drawn random partitions that never split a group.
@@ -23,8 +24,6 @@ class RepeatedGroupHoldoutSplitter(LabelFreeSplitter):
 
     Attributes
     ----------
-    groups : GroupArray
-        Group identifier of each sample, with shape (n_samples,).
     n_repeats : int
         Number of partitions.
     test_fraction : float
@@ -33,14 +32,11 @@ class RepeatedGroupHoldoutSplitter(LabelFreeSplitter):
         Seed for the partitions.
     """
 
-    groups: GroupArray
     n_repeats: int = 10
     test_fraction: float = 0.2
     random_state: int | None = DEFAULT_RANDOM_STATE
 
     def __post_init__(self) -> None:
-        object.__setattr__(self, "groups", np.asarray(self.groups))
-        ParameterValidator.require_group_identifiers(self.groups)
         ParameterValidator.require_integers(
             n_repeats=self.n_repeats,
             random_state=self.random_state,
@@ -52,7 +48,10 @@ class RepeatedGroupHoldoutSplitter(LabelFreeSplitter):
 
     @override
     def split(
-        self, X: NDArray[np.generic], y: NDArray[np.generic] | None = None
+        self,
+        X: NDArray[np.generic],
+        y: NDArray[np.generic] | None = None,
+        groups: GroupArray | None = None,
     ) -> tuple[DataSplit, ...]:
         """
         Partition a dataset repeatedly at random, keeping groups together.
@@ -63,6 +62,8 @@ class RepeatedGroupHoldoutSplitter(LabelFreeSplitter):
             The samples; only their number is used.
         y : NDArray[np.generic] | None
             The targets, which are ignored.
+        groups : GroupArray
+            The group identifier of each sample, with shape (n_samples,).
 
         Returns
         -------
@@ -72,12 +73,14 @@ class RepeatedGroupHoldoutSplitter(LabelFreeSplitter):
         Raises
         ------
         ValueError
-            If groups does not have one entry per sample or has a single value.
+            If groups is missing, does not have one entry per sample, or has a
+            single value.
+        TypeError
+            If groups does not contain integer or string identifiers.
         """
-        if self.groups.shape != (len(X),):
-            raise ValueError(
-                f"groups must have shape ({len(X)},), got {self.groups.shape}"
-            )
+        group_identifiers: GroupArray = GroupValidator.require(
+            groups, len(X), type(self).__name__
+        )
         splitter: GroupShuffleSplit = GroupShuffleSplit(
             n_splits=self.n_repeats,
             test_size=self.test_fraction,
@@ -85,5 +88,5 @@ class RepeatedGroupHoldoutSplitter(LabelFreeSplitter):
         )
         return tuple(
             DataSplit(train_indices=train, test_indices=test)
-            for train, test in splitter.split(X, y, self.groups)
+            for train, test in splitter.split(X, y, group_identifiers)
         )
