@@ -43,8 +43,8 @@ class RepeatedHoldoutSplitter(
         """Validate the settings."""
         ParameterValidator.require_integers(
             n_repeats=self.n_repeats,
-            random_state=self.random_state,
         )
+        ParameterValidator.require_seeds(random_state=self.random_state)
         if self.n_repeats <= 0:
             raise ValueError("n_repeats must be greater than 0")
         if not 0 < self.test_fraction < 1:

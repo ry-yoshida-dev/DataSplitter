@@ -42,8 +42,8 @@ class RepeatedKFoldSplitter(LabelFreeSplitter, method=SplitterMethod.REPEATED_K_
         ParameterValidator.require_integers(
             n_splits=self.n_splits,
             n_repeats=self.n_repeats,
-            random_state=self.random_state,
         )
+        ParameterValidator.require_seeds(random_state=self.random_state)
         if self.n_splits < 2:
             raise ValueError("n_splits must be at least 2")
         if self.n_repeats <= 0:

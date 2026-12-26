@@ -38,8 +38,8 @@ class KFoldSplitter(LabelFreeSplitter, method=SplitterMethod.K_FOLD):
         """Validate the settings."""
         ParameterValidator.require_integers(
             n_splits=self.n_splits,
-            random_state=self.random_state,
         )
+        ParameterValidator.require_seeds(random_state=self.random_state)
         if self.n_splits < 2:
             raise ValueError("n_splits must be at least 2")
 
