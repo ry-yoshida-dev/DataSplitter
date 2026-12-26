@@ -14,7 +14,7 @@ DataSplitter (`data_splitter`) partitions samples into train and test indices. E
 | Temporal | `TimeSeriesSplitter`, `PurgedKFoldSplitter`, `GroupTimeSeriesSplitter` |
 | One class in training | `OneClassSplitter` around any strategy |
 
-Each strategy is described in [src/data_splitter/splitters/](src/data_splitter/splitters/README.md).
+Each strategy is described in [src/data_splitter/strategies/methods/](src/data_splitter/strategies/methods/README.md).
 
 ## Installation
 

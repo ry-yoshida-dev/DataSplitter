@@ -6,10 +6,8 @@ import numpy as np
 from array_type import IndexArray
 from numpy.typing import NDArray
 
-from .data_split import DataSplit
-from .label_free_splitter import LabelFreeSplitter
-from .splitter import DatasetSplitter
-from .validated_split import ValidatedSplit
+from .splits import DataSplit, ValidatedSplit
+from .strategies import DatasetSplitter, LabelFreeSplitter
 
 
 @dataclass(frozen=True)

@@ -1,11 +1,11 @@
-from .data_split import DataSplit
-from .label_free_splitter import LabelFreeSplitter
-from .splitter import DatasetSplitter
-from .splitters import (
+from .splits import DataSplit, ValidatedSplit
+from .strategies import (
+    DatasetSplitter,
     GroupKFoldSplitter,
     GroupTimeSeriesSplitter,
     HoldoutSplitter,
     KFoldSplitter,
+    LabelFreeSplitter,
     LeaveOneGroupOutSplitter,
     LeaveOneOutSplitter,
     LeavePGroupsOutSplitter,
@@ -22,7 +22,6 @@ from .splitters import (
     StratifiedKFoldSplitter,
     TimeSeriesSplitter,
 )
-from .validated_split import ValidatedSplit
 from .validation_splitter import ValidationSplitter
 
 __all__ = [
