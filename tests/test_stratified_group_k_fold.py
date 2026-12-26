@@ -6,10 +6,10 @@ import numpy as np
 
 from data_splitter import (
     DataSplit,
+    GroupArray,
     StratifiedGroupKFoldSplitter,
 )
 from tests.data import (
-    GroupArray,
     separable_blobs,
 )
 

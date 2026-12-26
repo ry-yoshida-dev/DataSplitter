@@ -7,8 +7,12 @@ import numpy as np
 from array_type import IndexArray
 from numpy.typing import NDArray
 
-from data_splitter import DataSplit, GroupTimeSeriesSplitter, PurgedKFoldSplitter
-from tests.data import GroupArray
+from data_splitter import (
+    DataSplit,
+    GroupArray,
+    GroupTimeSeriesSplitter,
+    PurgedKFoldSplitter,
+)
 
 X: NDArray[np.float64] = np.zeros((20, 2))
 

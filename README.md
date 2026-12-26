@@ -4,17 +4,15 @@
 
 DataSplitter (`data_splitter`) partitions samples into train and test indices. Every strategy is a validated, frozen dataclass of its settings whose `split(X, y, groups)` returns one read-only `DataSplit` per partition. Only indices are returned, so samples can be anything indexable by them.
 
-| How samples relate | Strategies |
-| --- | --- |
-| Independent | `KFoldSplitter`, `HoldoutSplitter`, `RepeatedKFoldSplitter`, `RepeatedHoldoutSplitter` |
-| Very few | `LeaveOneOutSplitter`, `LeavePOutSplitter` |
-| Correlated within groups | `GroupKFoldSplitter`, `LeaveOneGroupOutSplitter`, `LeavePGroupsOutSplitter`, `RepeatedGroupHoldoutSplitter` |
-| Imbalanced classes | `StratifiedKFoldSplitter`, `StratifiedHoldoutSplitter`, `RepeatedStratifiedKFoldSplitter`, `StratifiedGroupKFoldSplitter` |
-| Fixed in advance | `PredefinedSplitter`, with each sample's group naming its test fold |
-| Temporal | `TimeSeriesSplitter`, `PurgedKFoldSplitter`, `GroupTimeSeriesSplitter` |
-| One class in training | `OneClassSplitter` around any strategy given as a `SplitterConfig` |
+| How samples relate | Family | Strategies |
+| --- | --- | --- |
+| Independent, or very few | [standard](src/data_splitter/strategies/methods/standard/README.md) | `KFoldSplitter`, `HoldoutSplitter`, `RepeatedKFoldSplitter`, `RepeatedHoldoutSplitter`, `LeaveOneOutSplitter`, `LeavePOutSplitter` |
+| Imbalanced classes | [stratified](src/data_splitter/strategies/methods/stratified/README.md) | `StratifiedKFoldSplitter`, `StratifiedHoldoutSplitter`, `RepeatedStratifiedKFoldSplitter`, `StratifiedGroupKFoldSplitter` |
+| Correlated within groups, or fixed in advance | [grouped](src/data_splitter/strategies/methods/grouped/README.md) | `GroupKFoldSplitter`, `LeaveOneGroupOutSplitter`, `LeavePGroupsOutSplitter`, `RepeatedGroupHoldoutSplitter`, `PredefinedSplitter` |
+| Temporal | [temporal](src/data_splitter/strategies/methods/temporal/README.md) | `TimeSeriesSplitter`, `PurgedKFoldSplitter`, `GroupTimeSeriesSplitter` |
+| One class in training | [composite](src/data_splitter/strategies/methods/composite/README.md) | `OneClassSplitter` around any strategy given as a `SplitterConfig` |
 
-Each strategy is described in [src/data_splitter/strategies/methods/](src/data_splitter/strategies/methods/README.md).
+Group strategies receive each sample's group in `split(X, y, groups)`; `PredefinedSplitter` reads each sample's test fold from it.
 
 ## Installation
 

@@ -26,11 +26,13 @@ from .strategies import (
     StratifiedKFoldSplitter,
     TimeSeriesSplitter,
 )
+from .types import GroupArray
 from .validation_splitter import ValidationSplitter
 
 __all__ = [
     "DataSplit",
     "DatasetSplitter",
+    "GroupArray",
     "GroupKFoldSplitter",
     "GroupTimeSeriesSplitter",
     "HoldoutSplitter",

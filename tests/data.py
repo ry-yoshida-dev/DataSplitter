@@ -6,7 +6,6 @@ import numpy as np
 from array_type import NumericArray
 from numpy.typing import NDArray
 
-type GroupArray = NDArray[np.integer | np.str_]
 type LabelArray = NDArray[np.integer | np.bool_ | np.str_]
 
 
