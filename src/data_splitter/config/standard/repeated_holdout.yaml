@@ -1,0 +1,5 @@
+method: RepeatedHoldout
+parameters:
+  n_repeats: 10
+  test_fraction: 0.2
+  random_state: 114514

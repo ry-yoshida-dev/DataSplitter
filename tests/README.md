@@ -9,6 +9,7 @@ Unit tests for the `data_splitter` package.
 | Component | Description |
 | --- | --- |
 | [`data.py`](data.py) | Shared synthetic samples and type aliases. |
+| [`test_config_presets.py`](test_config_presets.py) | Tests for `SplitterConfig` and the YAML presets. |
 | [`test_data_split.py`](test_data_split.py) | Tests for `DataSplit`. |
 | [`test_validation_splitter.py`](test_validation_splitter.py) | Tests for train/validation/test partitions and nested validation. |
 | [`test_temporal_splitters.py`](test_temporal_splitters.py) | Tests for `PurgedKFoldSplitter` and `GroupTimeSeriesSplitter`. |

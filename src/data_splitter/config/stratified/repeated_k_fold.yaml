@@ -1,0 +1,5 @@
+method: RepeatedStratifiedKFold
+parameters:
+  n_splits: 5
+  n_repeats: 10
+  random_state: 114514

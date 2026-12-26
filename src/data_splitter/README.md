@@ -8,13 +8,8 @@ Strategies that partition samples into train and test indices, independent of wh
 
 | Component | Description |
 |-----------|-------------|
-| [types.py](./types.py) | Type aliases for indices, counts, and group identifiers. |
-| [random_state.py](./random_state.py) | `DEFAULT_RANDOM_STATE`, the default seed of splitters. |
-| [parameter_validator.py](./parameter_validator.py) | `ParameterValidator`, runtime checks for non-integer parameters and non-discrete group identifiers. |
-| [index_validator.py](./index_validator.py) | `IndexValidator`, runtime checks of sample indices. |
-| [data_split.py](./data_split.py) | `DataSplit`, the read-only indices of one train/test partition. |
-| [validated_split.py](./validated_split.py) | `ValidatedSplit`, the read-only indices of one train/validation/test partition. |
-| [splitter.py](./splitter.py) | `DatasetSplitter`, the abstract splitting strategy for labeled samples. |
-| [label_free_splitter.py](./label_free_splitter.py) | `LabelFreeSplitter`, the abstract splitting strategy that also accepts unlabeled samples. |
+| [types.py](./types.py) | Type aliases for group identifiers and class counts. |
+| [splits/](./splits/README.md) | The read-only indices that strategies return. |
+| [strategies/](./strategies/README.md) | The splitting strategies, their shared interface, and `SplitterConfig`. |
+| [config/](./config/README.md) | YAML presets of every strategy at its defaults. |
 | [validation_splitter.py](./validation_splitter.py) | `ValidationSplitter`, which combines two strategies into train/validation/test partitions. |
-| [splitters/](./splitters/README.md) | Concrete splitting strategies. |

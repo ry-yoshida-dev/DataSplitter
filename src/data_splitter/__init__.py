@@ -1,11 +1,13 @@
-from .data_split import DataSplit
-from .label_free_splitter import LabelFreeSplitter
-from .splitter import DatasetSplitter
-from .splitters import (
+"""DataSplitter: splitting strategies that partition samples into train and test indices."""
+
+from .splits import DataSplit, ValidatedSplit
+from .strategies import (
+    DatasetSplitter,
     GroupKFoldSplitter,
     GroupTimeSeriesSplitter,
     HoldoutSplitter,
     KFoldSplitter,
+    LabelFreeSplitter,
     LeaveOneGroupOutSplitter,
     LeaveOneOutSplitter,
     LeavePGroupsOutSplitter,
@@ -17,17 +19,20 @@ from .splitters import (
     RepeatedHoldoutSplitter,
     RepeatedKFoldSplitter,
     RepeatedStratifiedKFoldSplitter,
+    SplitterConfig,
+    SplitterMethod,
     StratifiedGroupKFoldSplitter,
     StratifiedHoldoutSplitter,
     StratifiedKFoldSplitter,
     TimeSeriesSplitter,
 )
-from .validated_split import ValidatedSplit
+from .types import GroupArray
 from .validation_splitter import ValidationSplitter
 
 __all__ = [
     "DataSplit",
     "DatasetSplitter",
+    "GroupArray",
     "GroupKFoldSplitter",
     "GroupTimeSeriesSplitter",
     "HoldoutSplitter",
@@ -44,6 +49,8 @@ __all__ = [
     "RepeatedHoldoutSplitter",
     "RepeatedKFoldSplitter",
     "RepeatedStratifiedKFoldSplitter",
+    "SplitterConfig",
+    "SplitterMethod",
     "StratifiedGroupKFoldSplitter",
     "StratifiedHoldoutSplitter",
     "StratifiedKFoldSplitter",

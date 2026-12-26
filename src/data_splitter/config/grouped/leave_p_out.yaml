@@ -1,0 +1,4 @@
+method: LeavePGroupsOut
+parameters:
+  n_groups: 2
+  max_splits: 10000

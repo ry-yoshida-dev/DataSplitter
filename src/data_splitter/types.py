@@ -1,4 +1,4 @@
-"""Type aliases for sample indices, counts, and group identifiers."""
+"""Type aliases for group identifiers and class counts."""
 
 from __future__ import annotations
 

@@ -1,0 +1,4 @@
+method: LeavePOut
+parameters:
+  p: 2
+  max_splits: 10000
