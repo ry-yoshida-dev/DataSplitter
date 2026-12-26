@@ -8,12 +8,13 @@ from sklearn.model_selection import KFold
 from ....splits import DataSplit
 from ....types import GroupArray
 from ...label_free_splitter import LabelFreeSplitter
+from ...method import SplitterMethod
 from ...parameter_validator import ParameterValidator
 from ...random_state import DEFAULT_RANDOM_STATE
 
 
 @dataclass(frozen=True)
-class KFoldSplitter(LabelFreeSplitter):
+class KFoldSplitter(LabelFreeSplitter, method=SplitterMethod.K_FOLD):
     """
     K-fold cross-validation.
 

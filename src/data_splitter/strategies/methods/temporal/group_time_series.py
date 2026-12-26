@@ -10,11 +10,14 @@ from ....splits import DataSplit
 from ....types import GroupArray
 from ...group_validator import GroupValidator
 from ...label_free_splitter import LabelFreeSplitter
+from ...method import SplitterMethod
 from ...parameter_validator import ParameterValidator
 
 
 @dataclass(frozen=True)
-class GroupTimeSeriesSplitter(LabelFreeSplitter):
+class GroupTimeSeriesSplitter(
+    LabelFreeSplitter, method=SplitterMethod.GROUP_TIME_SERIES
+):
     """
     Forward-chaining folds over consecutive groups, such as the frames of video clips.
 

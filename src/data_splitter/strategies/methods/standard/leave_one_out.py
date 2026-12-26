@@ -8,10 +8,11 @@ from sklearn.model_selection import LeaveOneOut
 from ....splits import DataSplit
 from ....types import GroupArray
 from ...label_free_splitter import LabelFreeSplitter
+from ...method import SplitterMethod
 
 
 @dataclass(frozen=True)
-class LeaveOneOutSplitter(LabelFreeSplitter):
+class LeaveOneOutSplitter(LabelFreeSplitter, method=SplitterMethod.LEAVE_ONE_OUT):
     """
     Cross-validation that tests on each sample in turn.
 

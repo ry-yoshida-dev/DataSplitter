@@ -19,6 +19,7 @@ classifiers = [
 ]
 dependencies = [
     "array-type @ git+https://github.com/ry-yoshida-dev/ArrayType.git@9000dfb88da405c2bff976895afdfff6a76096b4",
+    "dataclass-initializer @ git+https://github.com/ry-yoshida-dev/DataclassInitializer.git@2d80f056935ae545f61230bdefd7dbf47382bf65",
     "numpy>=2.2",
     "scikit-learn>=1.8",
 ]
@@ -29,6 +30,9 @@ Homepage = "https://github.com/ry-yoshida-dev/DataSplitter"
 
 [tool.setuptools.packages.find]
 where = ["src"]
+
+[tool.setuptools.package-data]
+data_splitter = ["py.typed", "config/*/*.yaml"]
 
 [tool.pyright]
 stubPath = "stubs"
@@ -48,6 +52,7 @@ filterwarnings = ["error"]
 [dependency-groups]
 dev = [
     "basedpyright",
+    "dictconfig-handler @ git+https://github.com/ry-yoshida-dev/DictConfigHandler.git@96b0b584648362812e3e9eb847f93c3fbbb1a67f",
     "mypy",
     "pytest",
     "ruff",

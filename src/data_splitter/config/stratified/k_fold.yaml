@@ -1,0 +1,5 @@
+method: StratifiedKFold
+parameters:
+  n_splits: 5
+  is_shuffled: true
+  random_state: 114514

@@ -8,12 +8,13 @@ from sklearn.model_selection import RepeatedKFold
 from ....splits import DataSplit
 from ....types import GroupArray
 from ...label_free_splitter import LabelFreeSplitter
+from ...method import SplitterMethod
 from ...parameter_validator import ParameterValidator
 from ...random_state import DEFAULT_RANDOM_STATE
 
 
 @dataclass(frozen=True)
-class RepeatedKFoldSplitter(LabelFreeSplitter):
+class RepeatedKFoldSplitter(LabelFreeSplitter, method=SplitterMethod.REPEATED_K_FOLD):
     """
     K-fold cross-validation repeated with a different shuffle each time.
 

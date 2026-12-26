@@ -7,13 +7,14 @@ from sklearn.model_selection import StratifiedKFold
 
 from ....splits import DataSplit
 from ....types import CountArray, GroupArray
+from ...method import SplitterMethod
 from ...parameter_validator import ParameterValidator
 from ...random_state import DEFAULT_RANDOM_STATE
 from ...splitter import DatasetSplitter
 
 
 @dataclass(frozen=True)
-class StratifiedKFoldSplitter(DatasetSplitter):
+class StratifiedKFoldSplitter(DatasetSplitter, method=SplitterMethod.STRATIFIED_K_FOLD):
     """
     K-fold cross-validation that preserves class proportions in each fold.
 

@@ -9,10 +9,13 @@ from ....splits import DataSplit
 from ....types import GroupArray
 from ...group_validator import GroupValidator
 from ...label_free_splitter import LabelFreeSplitter
+from ...method import SplitterMethod
 
 
 @dataclass(frozen=True)
-class LeaveOneGroupOutSplitter(LabelFreeSplitter):
+class LeaveOneGroupOutSplitter(
+    LabelFreeSplitter, method=SplitterMethod.LEAVE_ONE_GROUP_OUT
+):
     """
     Cross-validation that tests on each group in turn.
 

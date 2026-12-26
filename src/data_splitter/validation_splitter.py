@@ -7,7 +7,7 @@ from array_type import IndexArray
 from numpy.typing import NDArray
 
 from .splits import DataSplit, ValidatedSplit
-from .strategies import DatasetSplitter, LabelFreeSplitter
+from .strategies import DatasetSplitter, LabelFreeSplitter, SplitterConfig
 from .types import GroupArray
 
 
@@ -25,14 +25,14 @@ class ValidationSplitter:
 
     Attributes
     ----------
-    outer : DatasetSplitter
+    outer : SplitterConfig
         The strategy that sets the test samples aside.
-    inner : DatasetSplitter
+    inner : SplitterConfig
         The strategy that divides the rest into training and validation samples.
     """
 
-    outer: DatasetSplitter
-    inner: DatasetSplitter
+    outer: SplitterConfig
+    inner: SplitterConfig
 
     def split(
         self,
@@ -64,16 +64,15 @@ class ValidationSplitter:
             If y is None but a strategy needs labels, groups is None but a
             strategy keeps groups together, or the strategies reject the samples.
         """
+        inner: DatasetSplitter = self.inner.build_splitter()
         results: list[ValidatedSplit] = []
-        for outer_split in self._apply(self.outer, X, y, groups):
+        for outer_split in self._apply(self.outer.build_splitter(), X, y, groups):
             remaining: IndexArray = outer_split.train_indices
             inner_y: NDArray[np.generic] | None = None if y is None else y[remaining]
             inner_groups: GroupArray | None = (
                 None if groups is None else groups[remaining]
             )
-            for inner_split in self._apply(
-                self.inner, remaining, inner_y, inner_groups
-            ):
+            for inner_split in self._apply(inner, remaining, inner_y, inner_groups):
                 results.append(
                     ValidatedSplit(
                         train_indices=remaining[inner_split.train_indices],

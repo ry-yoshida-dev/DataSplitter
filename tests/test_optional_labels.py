@@ -67,7 +67,7 @@ class TestOptionalLabels(unittest.TestCase):
             StratifiedHoldoutSplitter(),
             RepeatedStratifiedKFoldSplitter(),
             StratifiedGroupKFoldSplitter(),
-            OneClassSplitter(base=KFoldSplitter()),
+            OneClassSplitter(),
         ):
             with self.subTest(splitter=type(splitter).__name__):
                 self.assertIsInstance(splitter, DatasetSplitter)

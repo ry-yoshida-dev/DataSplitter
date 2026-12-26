@@ -1,4 +1,4 @@
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import cast, override
 
 import numpy as np
@@ -7,11 +7,13 @@ from numpy.typing import NDArray
 
 from ....splits import DataSplit
 from ....types import GroupArray
+from ...method import SplitterMethod
 from ...splitter import DatasetSplitter
+from ...splitter_config import SplitterConfig
 
 
 @dataclass(frozen=True)
-class OneClassSplitter(DatasetSplitter):
+class OneClassSplitter(DatasetSplitter, method=SplitterMethod.ONE_CLASS):
     """
     Keeps only one class in training, for one-class and anomaly detection models.
 
@@ -20,13 +22,16 @@ class OneClassSplitter(DatasetSplitter):
 
     Attributes
     ----------
-    base : DatasetSplitter
-        The strategy that makes the partitions.
+    base : SplitterConfig
+        The strategy that makes the partitions; stratified k-fold by default, so
+        that every test fold holds samples of each class.
     training_label : bool | int | str
         The class kept in training, such as the label of normal samples.
     """
 
-    base: DatasetSplitter
+    base: SplitterConfig = field(
+        default_factory=lambda: SplitterConfig(SplitterMethod.STRATIFIED_K_FOLD)
+    )
     training_label: bool | int | str = False
 
     @override
@@ -61,7 +66,7 @@ class OneClassSplitter(DatasetSplitter):
         """
         is_kept: BoolArray = cast(BoolArray, y == self.training_label)
         splits: list[DataSplit] = []
-        for split in self.base.split(X, y, groups):
+        for split in self.base.build_splitter().split(X, y, groups):
             train_indices: IndexArray = split.train_indices[
                 is_kept[split.train_indices]
             ]

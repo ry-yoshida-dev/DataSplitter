@@ -8,11 +8,12 @@ from sklearn.model_selection import TimeSeriesSplit
 from ....splits import DataSplit
 from ....types import GroupArray
 from ...label_free_splitter import LabelFreeSplitter
+from ...method import SplitterMethod
 from ...parameter_validator import ParameterValidator
 
 
 @dataclass(frozen=True)
-class TimeSeriesSplitter(LabelFreeSplitter):
+class TimeSeriesSplitter(LabelFreeSplitter, method=SplitterMethod.TIME_SERIES):
     """
     Forward-chaining folds that always test on samples later than the training.
 

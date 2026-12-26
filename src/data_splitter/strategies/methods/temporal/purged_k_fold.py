@@ -8,11 +8,12 @@ from numpy.typing import NDArray
 from ....splits import DataSplit
 from ....types import GroupArray
 from ...label_free_splitter import LabelFreeSplitter
+from ...method import SplitterMethod
 from ...parameter_validator import ParameterValidator
 
 
 @dataclass(frozen=True)
-class PurgedKFoldSplitter(LabelFreeSplitter):
+class PurgedKFoldSplitter(LabelFreeSplitter, method=SplitterMethod.PURGED_K_FOLD):
     """
     K-fold over ordered samples that removes training samples next to the test fold.
 

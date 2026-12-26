@@ -8,13 +8,16 @@ from sklearn.model_selection import StratifiedGroupKFold
 from ....splits import DataSplit
 from ....types import GroupArray
 from ...group_validator import GroupValidator
+from ...method import SplitterMethod
 from ...parameter_validator import ParameterValidator
 from ...random_state import DEFAULT_RANDOM_STATE
 from ...splitter import DatasetSplitter
 
 
 @dataclass(frozen=True)
-class StratifiedGroupKFoldSplitter(DatasetSplitter):
+class StratifiedGroupKFoldSplitter(
+    DatasetSplitter, method=SplitterMethod.STRATIFIED_GROUP_K_FOLD
+):
     """
     K-fold cross-validation that never splits a group across train and test.
 

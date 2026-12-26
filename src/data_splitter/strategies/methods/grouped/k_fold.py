@@ -9,12 +9,13 @@ from ....splits import DataSplit
 from ....types import GroupArray
 from ...group_validator import GroupValidator
 from ...label_free_splitter import LabelFreeSplitter
+from ...method import SplitterMethod
 from ...parameter_validator import ParameterValidator
 from ...random_state import DEFAULT_RANDOM_STATE
 
 
 @dataclass(frozen=True)
-class GroupKFoldSplitter(LabelFreeSplitter):
+class GroupKFoldSplitter(LabelFreeSplitter, method=SplitterMethod.GROUP_K_FOLD):
     """
     K-fold cross-validation that never splits a group across train and test.
 

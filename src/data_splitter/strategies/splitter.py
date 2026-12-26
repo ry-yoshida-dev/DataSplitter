@@ -1,12 +1,14 @@
 from __future__ import annotations
 
 from abc import ABC, abstractmethod
+from typing import ClassVar
 
 import numpy as np
 from numpy.typing import NDArray
 
 from ..splits import DataSplit
 from ..types import GroupArray
+from .method import SplitterMethod
 
 
 class DatasetSplitter(ABC):
@@ -17,7 +19,51 @@ class DatasetSplitter(ABC):
     labels derive from LabelFreeSplitter instead, which also accepts unlabeled data.
     A strategy holds only its settings; the samples, labels, and group identifiers
     of a dataset are passed to ``split``.
+
+    A concrete strategy names its method in the class statement, such as
+    ``class KFoldSplitter(LabelFreeSplitter, method=SplitterMethod.K_FOLD)``, which
+    registers it so that SplitterConfig can build it from a config section.
+    Strategies without a method, such as one-off subclasses, are not registered.
+
+    Attributes
+    ----------
+    method : SplitterMethod
+        The method of a registered strategy.
     """
+
+    method: ClassVar[SplitterMethod]
+    _types: ClassVar[dict[SplitterMethod, type[DatasetSplitter]]] = {}
+
+    def __init_subclass__(cls, *, method: SplitterMethod | None = None) -> None:
+        super().__init_subclass__()
+        if method is None:
+            return
+        if method in DatasetSplitter._types:
+            raise TypeError(f"{method.value} already has a strategy")
+        cls.method = method
+        DatasetSplitter._types[method] = cls
+
+    @staticmethod
+    def type_of(method: SplitterMethod) -> type[DatasetSplitter]:
+        """
+        Get the strategy registered for a method.
+
+        Parameters
+        ----------
+        method : SplitterMethod
+            The method.
+
+        Returns
+        -------
+        type[DatasetSplitter]
+            The registered strategy.
+
+        Raises
+        ------
+        KeyError
+            If no strategy is registered for the method.
+        """
+        return DatasetSplitter._types[method]
 
     @abstractmethod
     def split(

@@ -12,7 +12,7 @@ DataSplitter (`data_splitter`) partitions samples into train and test indices. E
 | Imbalanced classes | `StratifiedKFoldSplitter`, `StratifiedHoldoutSplitter`, `RepeatedStratifiedKFoldSplitter`, `StratifiedGroupKFoldSplitter` |
 | Fixed in advance | `PredefinedSplitter`, with each sample's group naming its test fold |
 | Temporal | `TimeSeriesSplitter`, `PurgedKFoldSplitter`, `GroupTimeSeriesSplitter` |
-| One class in training | `OneClassSplitter` around any strategy |
+| One class in training | `OneClassSplitter` around any strategy given as a `SplitterConfig` |
 
 Each strategy is described in [src/data_splitter/strategies/methods/](src/data_splitter/strategies/methods/README.md).
 
@@ -38,11 +38,13 @@ splits = StratifiedKFoldSplitter(n_splits=5).split(X, y)
 Set test samples aside and tune on validation samples, once or in nested cross-validation:
 
 ```python
-from data_splitter import HoldoutSplitter, KFoldSplitter, ValidationSplitter
+from data_splitter import SplitterConfig, SplitterMethod, ValidationSplitter
 
-once = ValidationSplitter(outer=HoldoutSplitter(), inner=HoldoutSplitter()).split(X)
+holdout = SplitterConfig(SplitterMethod.HOLDOUT)
+once = ValidationSplitter(outer=holdout, inner=holdout).split(X)
 nested = ValidationSplitter(
-    outer=KFoldSplitter(), inner=KFoldSplitter(n_splits=3)
+    outer=SplitterConfig(SplitterMethod.K_FOLD),
+    inner=SplitterConfig(SplitterMethod.K_FOLD, {"n_splits": 3}),
 ).split(X)
 for split in nested:
     X_validation = split.select_validation(X)
@@ -56,3 +58,22 @@ from data_splitter import GroupKFoldSplitter, TimeSeriesSplitter
 by_subject = GroupKFoldSplitter().split(X, groups=subject_ids)
 forward = TimeSeriesSplitter(n_splits=5, gap=1).split(X)
 ```
+
+Choose the strategy in a Hydra config section; [src/data_splitter/config/](src/data_splitter/config/README.md) holds a preset of every strategy at its defaults:
+
+```yaml
+splitter:
+  method: StratifiedKFold
+  parameters:
+    n_splits: 3
+```
+
+```python
+from dictconfig_handler import DictConfigHandler
+
+from data_splitter import SplitterConfig
+
+splitter = DictConfigHandler(cfg).build_dataclass(SplitterConfig, "splitter").build_splitter()
+```
+
+`SplitterConfig.from_splitter(StratifiedKFoldSplitter(n_splits=3))` describes a strategy built in code the same way.

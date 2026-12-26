@@ -9,11 +9,12 @@ from sklearn.model_selection import LeavePOut
 from ....splits import DataSplit
 from ....types import GroupArray
 from ...label_free_splitter import LabelFreeSplitter
+from ...method import SplitterMethod
 from ...parameter_validator import ParameterValidator
 
 
 @dataclass(frozen=True)
-class LeavePOutSplitter(LabelFreeSplitter):
+class LeavePOutSplitter(LabelFreeSplitter, method=SplitterMethod.LEAVE_P_OUT):
     """
     Cross-validation that tests on every combination of a number of samples.
 

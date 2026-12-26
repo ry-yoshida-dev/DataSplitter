@@ -9,10 +9,11 @@ from ....splits import DataSplit
 from ....types import GroupArray
 from ...group_validator import GroupValidator
 from ...label_free_splitter import LabelFreeSplitter
+from ...method import SplitterMethod
 
 
 @dataclass(frozen=True)
-class PredefinedSplitter(LabelFreeSplitter):
+class PredefinedSplitter(LabelFreeSplitter, method=SplitterMethod.PREDEFINED):
     """
     Partitions fixed in advance, such as an official validation set.
 

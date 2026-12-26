@@ -7,13 +7,16 @@ from sklearn.model_selection import StratifiedShuffleSplit
 
 from ....splits import DataSplit
 from ....types import GroupArray
+from ...method import SplitterMethod
 from ...parameter_validator import ParameterValidator
 from ...random_state import DEFAULT_RANDOM_STATE
 from ...splitter import DatasetSplitter
 
 
 @dataclass(frozen=True)
-class StratifiedHoldoutSplitter(DatasetSplitter):
+class StratifiedHoldoutSplitter(
+    DatasetSplitter, method=SplitterMethod.STRATIFIED_HOLDOUT
+):
     """
     Single random train/test partition that preserves class proportions.
 

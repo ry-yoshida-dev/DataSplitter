@@ -7,13 +7,16 @@ from sklearn.model_selection import RepeatedStratifiedKFold
 
 from ....splits import DataSplit
 from ....types import CountArray, GroupArray
+from ...method import SplitterMethod
 from ...parameter_validator import ParameterValidator
 from ...random_state import DEFAULT_RANDOM_STATE
 from ...splitter import DatasetSplitter
 
 
 @dataclass(frozen=True)
-class RepeatedStratifiedKFoldSplitter(DatasetSplitter):
+class RepeatedStratifiedKFoldSplitter(
+    DatasetSplitter, method=SplitterMethod.REPEATED_STRATIFIED_K_FOLD
+):
     """
     Stratified k-fold cross-validation repeated with a different shuffle each time.
 

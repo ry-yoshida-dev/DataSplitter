@@ -9,12 +9,15 @@ from ....splits import DataSplit
 from ....types import GroupArray
 from ...group_validator import GroupValidator
 from ...label_free_splitter import LabelFreeSplitter
+from ...method import SplitterMethod
 from ...parameter_validator import ParameterValidator
 from ...random_state import DEFAULT_RANDOM_STATE
 
 
 @dataclass(frozen=True)
-class RepeatedGroupHoldoutSplitter(LabelFreeSplitter):
+class RepeatedGroupHoldoutSplitter(
+    LabelFreeSplitter, method=SplitterMethod.REPEATED_GROUP_HOLDOUT
+):
     """
     Independently drawn random partitions that never split a group.
 

@@ -8,12 +8,15 @@ from sklearn.model_selection import ShuffleSplit
 from ....splits import DataSplit
 from ....types import GroupArray
 from ...label_free_splitter import LabelFreeSplitter
+from ...method import SplitterMethod
 from ...parameter_validator import ParameterValidator
 from ...random_state import DEFAULT_RANDOM_STATE
 
 
 @dataclass(frozen=True)
-class RepeatedHoldoutSplitter(LabelFreeSplitter):
+class RepeatedHoldoutSplitter(
+    LabelFreeSplitter, method=SplitterMethod.REPEATED_HOLDOUT
+):
     """
     Independently drawn random train/test partitions.
 

@@ -10,11 +10,14 @@ from ....splits import DataSplit
 from ....types import GroupArray
 from ...group_validator import GroupValidator
 from ...label_free_splitter import LabelFreeSplitter
+from ...method import SplitterMethod
 from ...parameter_validator import ParameterValidator
 
 
 @dataclass(frozen=True)
-class LeavePGroupsOutSplitter(LabelFreeSplitter):
+class LeavePGroupsOutSplitter(
+    LabelFreeSplitter, method=SplitterMethod.LEAVE_P_GROUPS_OUT
+):
     """
     Cross-validation that tests on every combination of a number of groups.
 

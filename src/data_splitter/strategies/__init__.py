@@ -1,4 +1,5 @@
 from .label_free_splitter import LabelFreeSplitter
+from .method import SplitterMethod
 from .methods import (
     GroupKFoldSplitter,
     GroupTimeSeriesSplitter,
@@ -21,6 +22,7 @@ from .methods import (
     TimeSeriesSplitter,
 )
 from .splitter import DatasetSplitter
+from .splitter_config import SplitterConfig
 
 __all__ = [
     "DatasetSplitter",
@@ -40,6 +42,8 @@ __all__ = [
     "RepeatedHoldoutSplitter",
     "RepeatedKFoldSplitter",
     "RepeatedStratifiedKFoldSplitter",
+    "SplitterConfig",
+    "SplitterMethod",
     "StratifiedGroupKFoldSplitter",
     "StratifiedHoldoutSplitter",
     "StratifiedKFoldSplitter",
