@@ -1,4 +1,4 @@
-"""Shared default seed for reproducible splitters."""
+"""Shared default seed for reproducible strategies."""
 
 from typing import Final
 

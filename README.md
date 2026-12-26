@@ -73,7 +73,9 @@ from dictconfig_handler import DictConfigHandler
 
 from data_splitter import SplitterConfig
 
-splitter = DictConfigHandler(cfg).build_dataclass(SplitterConfig, "splitter").build_splitter()
+splitter = (
+    DictConfigHandler(cfg).build_dataclass(SplitterConfig, "splitter").build_splitter()
+)
 ```
 
 `SplitterConfig.from_splitter(StratifiedKFoldSplitter(n_splits=3))` describes a strategy built in code the same way.

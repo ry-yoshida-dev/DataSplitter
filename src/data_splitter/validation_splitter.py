@@ -1,3 +1,5 @@
+"""ValidationSplitter, train/validation/test partitions from two strategies."""
+
 from __future__ import annotations
 
 from dataclasses import dataclass

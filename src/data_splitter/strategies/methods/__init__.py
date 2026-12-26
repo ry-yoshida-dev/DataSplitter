@@ -1,3 +1,5 @@
+"""Concrete splitting strategies grouped by family."""
+
 from .composite import OneClassSplitter
 from .grouped import (
     GroupKFoldSplitter,

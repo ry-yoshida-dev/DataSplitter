@@ -1,3 +1,5 @@
+"""StratifiedHoldoutSplitter, single random train/test partition that preserves class proportions."""
+
 from dataclasses import dataclass
 from typing import override
 
@@ -32,6 +34,7 @@ class StratifiedHoldoutSplitter(
     random_state: int | None = DEFAULT_RANDOM_STATE
 
     def __post_init__(self) -> None:
+        """Validate the settings."""
         ParameterValidator.require_integers(random_state=self.random_state)
         if not 0 < self.test_fraction < 1:
             raise ValueError("test_fraction must be in the range (0, 1)")

@@ -1,3 +1,5 @@
+"""RepeatedStratifiedKFoldSplitter, stratified k-fold cross-validation repeated with a different shuffle each time."""
+
 from dataclasses import dataclass
 from typing import override
 
@@ -38,6 +40,7 @@ class RepeatedStratifiedKFoldSplitter(
     random_state: int | None = DEFAULT_RANDOM_STATE
 
     def __post_init__(self) -> None:
+        """Validate the settings."""
         ParameterValidator.require_integers(
             n_splits=self.n_splits,
             n_repeats=self.n_repeats,

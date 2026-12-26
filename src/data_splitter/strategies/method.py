@@ -1,3 +1,5 @@
+"""SplitterMethod, the name of each splitting strategy in a config section."""
+
 from enum import Enum
 
 

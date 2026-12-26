@@ -1,3 +1,5 @@
+"""LeavePOutSplitter, cross-validation that tests on every combination of a number of samples."""
+
 import math
 from dataclasses import dataclass
 from typing import override
@@ -34,6 +36,7 @@ class LeavePOutSplitter(LabelFreeSplitter, method=SplitterMethod.LEAVE_P_OUT):
     max_splits: int = 10000
 
     def __post_init__(self) -> None:
+        """Validate the settings."""
         ParameterValidator.require_integers(
             p=self.p,
             max_splits=self.max_splits,

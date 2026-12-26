@@ -1,3 +1,5 @@
+"""GroupKFoldSplitter, k-fold cross-validation that never splits a group across train and test."""
+
 from dataclasses import dataclass
 from typing import override
 
@@ -38,6 +40,7 @@ class GroupKFoldSplitter(LabelFreeSplitter, method=SplitterMethod.GROUP_K_FOLD):
     random_state: int | None = DEFAULT_RANDOM_STATE
 
     def __post_init__(self) -> None:
+        """Validate the settings."""
         ParameterValidator.require_integers(
             n_splits=self.n_splits,
             random_state=self.random_state,

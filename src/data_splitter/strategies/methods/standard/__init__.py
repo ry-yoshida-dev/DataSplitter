@@ -1,3 +1,5 @@
+"""Strategies for independent samples."""
+
 from .holdout import HoldoutSplitter
 from .k_fold import KFoldSplitter
 from .leave_one_out import LeaveOneOutSplitter

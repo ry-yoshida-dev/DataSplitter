@@ -1,3 +1,5 @@
+"""DatasetSplitter, base class for strategies that partition samples into train and test indices."""
+
 from __future__ import annotations
 
 from abc import ABC, abstractmethod
@@ -35,6 +37,7 @@ class DatasetSplitter(ABC):
     _types: ClassVar[dict[SplitterMethod, type[DatasetSplitter]]] = {}
 
     def __init_subclass__(cls, *, method: SplitterMethod | None = None) -> None:
+        """Register a concrete strategy under its method."""
         super().__init_subclass__()
         if method is None:
             return

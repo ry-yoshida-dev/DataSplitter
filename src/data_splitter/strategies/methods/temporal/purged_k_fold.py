@@ -1,3 +1,5 @@
+"""PurgedKFoldSplitter, k-fold over ordered samples that removes training samples next to the test fold."""
+
 from dataclasses import dataclass
 from typing import override
 
@@ -35,6 +37,7 @@ class PurgedKFoldSplitter(LabelFreeSplitter, method=SplitterMethod.PURGED_K_FOLD
     gap: int = 0
 
     def __post_init__(self) -> None:
+        """Validate the settings."""
         ParameterValidator.require_integers(n_splits=self.n_splits, gap=self.gap)
         if self.n_splits < 2:
             raise ValueError("n_splits must be at least 2")

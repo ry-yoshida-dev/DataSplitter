@@ -1,3 +1,5 @@
+"""Splitting strategies, their shared interface, and their config."""
+
 from .label_free_splitter import LabelFreeSplitter
 from .method import SplitterMethod
 from .methods import (

@@ -1,3 +1,5 @@
+"""IndexValidator, runtime checks of sample indices."""
+
 from __future__ import annotations
 
 import numpy as np
@@ -5,9 +7,7 @@ from array_type import IndexArray
 
 
 class IndexValidator:
-    """
-    Runtime checks of sample indices.
-    """
+    """Runtime checks of sample indices."""
 
     @staticmethod
     def to_read_only(indices: IndexArray, name: str) -> IndexArray:

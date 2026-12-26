@@ -1,3 +1,5 @@
+"""TimeSeriesSplitter, forward-chaining folds that always test on samples later than the training."""
+
 from dataclasses import dataclass
 from typing import override
 
@@ -37,6 +39,7 @@ class TimeSeriesSplitter(LabelFreeSplitter, method=SplitterMethod.TIME_SERIES):
     gap: int = 0
 
     def __post_init__(self) -> None:
+        """Validate the settings."""
         ParameterValidator.require_integers(
             n_splits=self.n_splits,
             max_train_size=self.max_train_size,

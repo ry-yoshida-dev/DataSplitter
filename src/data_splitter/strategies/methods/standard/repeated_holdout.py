@@ -1,3 +1,5 @@
+"""RepeatedHoldoutSplitter, independently drawn random train/test partitions."""
+
 from dataclasses import dataclass
 from typing import override
 
@@ -38,6 +40,7 @@ class RepeatedHoldoutSplitter(
     random_state: int | None = DEFAULT_RANDOM_STATE
 
     def __post_init__(self) -> None:
+        """Validate the settings."""
         ParameterValidator.require_integers(
             n_repeats=self.n_repeats,
             random_state=self.random_state,

@@ -1,3 +1,5 @@
+"""DataSplitter: splitting strategies that partition samples into train and test indices."""
+
 from .splits import DataSplit, ValidatedSplit
 from .strategies import (
     DatasetSplitter,

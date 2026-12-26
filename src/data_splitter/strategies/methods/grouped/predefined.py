@@ -1,3 +1,5 @@
+"""PredefinedSplitter, partitions fixed in advance, such as an official validation set."""
+
 from dataclasses import dataclass
 from typing import cast, override
 
@@ -31,6 +33,7 @@ class PredefinedSplitter(LabelFreeSplitter, method=SplitterMethod.PREDEFINED):
     training_group: int | str | None = None
 
     def __post_init__(self) -> None:
+        """Validate the settings."""
         if isinstance(self.training_group, bool):
             raise TypeError(
                 f"training_group must be an integer, a string, or None, got {self.training_group!r}"

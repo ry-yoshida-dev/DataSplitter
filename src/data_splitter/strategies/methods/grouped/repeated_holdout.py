@@ -1,3 +1,5 @@
+"""RepeatedGroupHoldoutSplitter, independently drawn random partitions that never split a group."""
+
 from dataclasses import dataclass
 from typing import override
 
@@ -40,6 +42,7 @@ class RepeatedGroupHoldoutSplitter(
     random_state: int | None = DEFAULT_RANDOM_STATE
 
     def __post_init__(self) -> None:
+        """Validate the settings."""
         ParameterValidator.require_integers(
             n_repeats=self.n_repeats,
             random_state=self.random_state,

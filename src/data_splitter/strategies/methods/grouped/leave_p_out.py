@@ -1,3 +1,5 @@
+"""LeavePGroupsOutSplitter, cross-validation that tests on every combination of a number of groups."""
+
 import math
 from dataclasses import dataclass
 from typing import override
@@ -37,6 +39,7 @@ class LeavePGroupsOutSplitter(
     max_splits: int = 10000
 
     def __post_init__(self) -> None:
+        """Validate the settings."""
         ParameterValidator.require_integers(
             n_groups=self.n_groups,
             max_splits=self.max_splits,

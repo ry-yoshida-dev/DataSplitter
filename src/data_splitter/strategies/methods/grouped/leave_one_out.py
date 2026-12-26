@@ -1,3 +1,5 @@
+"""LeaveOneGroupOutSplitter, cross-validation that tests on each group in turn."""
+
 from dataclasses import dataclass
 from typing import override
 

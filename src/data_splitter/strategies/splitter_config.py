@@ -1,3 +1,5 @@
+"""SplitterConfig, a splitting strategy and its settings from a config section."""
+
 from __future__ import annotations
 
 from dataclasses import dataclass, field, fields, is_dataclass
@@ -30,10 +32,12 @@ class SplitterConfig:
     parameters: dict[str, object | None] = field(default_factory=dict)
 
     def __post_init__(self) -> None:
+        """Validate the settings."""
         _ = self.build_splitter()
 
     @override
     def __eq__(self, other: object) -> bool:
+        """Compare the strategies the configs build."""
         if not isinstance(other, SplitterConfig):
             return NotImplemented
         return self.build_splitter() == other.build_splitter()

@@ -1,3 +1,5 @@
+"""OneClassSplitter, keeps only one class in training, for one-class and anomaly detection models."""
+
 from dataclasses import dataclass, field
 from typing import cast, override
 

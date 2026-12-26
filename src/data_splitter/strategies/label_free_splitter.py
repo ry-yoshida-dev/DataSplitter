@@ -1,3 +1,5 @@
+"""LabelFreeSplitter, base class for strategies that also work on unlabeled samples."""
+
 from __future__ import annotations
 
 from abc import ABC, abstractmethod
@@ -12,9 +14,7 @@ from .splitter import DatasetSplitter
 
 
 class LabelFreeSplitter(DatasetSplitter, ABC):
-    """
-    Base class for strategies that also work on unlabeled samples.
-    """
+    """Base class for strategies that also work on unlabeled samples."""
 
     @abstractmethod
     @override

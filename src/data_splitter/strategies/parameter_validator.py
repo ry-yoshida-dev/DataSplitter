@@ -1,3 +1,5 @@
+"""ParameterValidator, runtime checks of integer parameters that range comparisons cannot express."""
+
 from __future__ import annotations
 
 from numbers import Integral

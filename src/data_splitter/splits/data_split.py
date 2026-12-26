@@ -1,3 +1,5 @@
+"""DataSplit, sample indices of one train/test partition."""
+
 from __future__ import annotations
 
 from dataclasses import dataclass
@@ -35,6 +37,7 @@ class DataSplit:
     test_indices: IndexArray
 
     def __post_init__(self) -> None:
+        """Validate the indices and store them read-only."""
         object.__setattr__(
             self,
             "train_indices",

@@ -1,3 +1,5 @@
+"""GroupValidator, runtime checks of the group identifiers passed to a strategy."""
+
 from __future__ import annotations
 
 import numpy as np
@@ -6,9 +8,7 @@ from ..types import GroupArray
 
 
 class GroupValidator:
-    """
-    Runtime checks of the group identifiers passed to a strategy.
-    """
+    """Runtime checks of the group identifiers passed to a strategy."""
 
     @staticmethod
     def require(
